@@ -1,0 +1,25 @@
+# AgensClaw 依赖
+
+# 核心依赖
+fastapi>=0.100.0
+uvicorn>=0.20.0
+edge-tts>=6.0.0
+
+# 可选依赖
+Pillow>=9.0.0        # 图像处理（图生图裁剪）
+aiohttp>=3.8.0       # 异步HTTP（可替代urllib）
+pymongo>=4.0.0       # MongoDB支持（可选存储后端）
+
+# 视频处理（系统安装）
+# ffmpeg - 需要系统安装
+# 字幕烧录字体（CJK）：compose 阶段用 ffmpeg subtitles 滤镜烧录中文字幕。
+# 现在字幕字体【自动探测】系统可用字体，无需手动安装：
+#   Windows → 微软雅黑(Microsoft YaHei) → 黑体 → 宋体 → Noto CJK
+#   macOS   → 苹方(PingFang SC) → 黑体 → 宋体 → Noto CJK
+#   Linux   → Noto Sans CJK SC → 文泉驿 → 思源黑体（走 fontconfig）
+# 覆盖方式（优先级从高到低）：
+#   1. WebUI「字幕字体」输入框 / API 字段 subtitle_font
+#   2. 环境变量 AGENS_CLAW_SUBTITLE_FONT=字体族名
+#   3. 不指定 → 按上述顺序自动探测
+# 注意：字体是系统级依赖，pip 无法安装；请系统自带或安装任意一款 CJK 字体。
+# 极端情况下（系统无任何 CJK 字体）带台词镜头会失败，属环境缺失非代码问题。

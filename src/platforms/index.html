@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgensClaw - AI 创作</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f0f2f5;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border: #e5e7eb;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: rgba(99, 102, 241, 0.1);
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f14;
+            --bg-secondary: #1a1a24;
+            --bg-tertiary: #252532;
+            --text-primary: #f1f1f4;
+            --text-secondary: #a0a0b0;
+            --text-tertiary: #6b6b80;
+            --border: #2d2d3d;
+            --accent: #818cf8;
+            --accent-hover: #6366f1;
+            --accent-light: rgba(129, 140, 248, 0.15);
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        [data-theme="purple"] {
+            --bg-primary: #faf8ff;
+            --bg-secondary: #f3f0ff;
+            --bg-tertiary: #ede8ff;
+            --text-primary: #1e1b4b;
+            --text-secondary: #6b65a0;
+            --text-tertiary: #a5a0d0;
+            --border: #ddd6fe;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-light: rgba(139, 92, 246, 0.12);
+            --shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.15);
+            --shadow-lg: 0 10px 25px -5px rgba(139, 92, 246, 0.2);
+        }
+
+        [data-theme="ocean"] {
+            --bg-primary: #f0fdfa;
+            --bg-secondary: #e0f7f5;
+            --bg-tertiary: #ccfbf1;
+            --text-primary: #134e4a;
+            --text-secondary: #5f9ea0;
+            --text-tertiary: #99f6e4;
+            --border: #99f6e4;
+            --accent: #14b8a6;
+            --accent-hover: #0d9488;
+            --accent-light: rgba(20, 184, 166, 0.12);
+            --shadow: 0 4px 6px -1px rgba(20, 184, 166, 0.15);
+            --shadow-lg: 0 10px 25px -5px rgba(20, 184, 166, 0.2);
+        }
+
+        [data-theme="sunset"] {
+            --bg-primary: #fff7ed;
+            --bg-secondary: #ffedd5;
+            --bg-tertiary: #fed7aa;
+            --text-primary: #7c2d12;
+            --text-secondary: #c2410c;
+            --text-tertiary: #fb923c;
+            --border: #fdba74;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+            --accent-light: rgba(249, 115, 22, 0.12);
+            --shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.15);
+            --shadow-lg: 0 10px 25px -5px rgba(249, 115, 22, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        .header {
+            padding: 48px 0 32px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+        .theme-switcher {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 6px;
+            background: var(--bg-primary);
+            padding: 6px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+        }
+        .theme-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .theme-btn:hover { transform: scale(1.1); }
+        .theme-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+        .theme-btn[data-theme="light"] { background: linear-gradient(135deg, #fff, #e5e7eb); }
+        .theme-btn[data-theme="dark"] { background: linear-gradient(135deg, #1a1a2e, #0f0f14); }
+        .theme-btn[data-theme="purple"] { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .theme-btn[data-theme="ocean"] { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .theme-btn[data-theme="sunset"] { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        /* Input Section */
+        .input-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+        .input-card:hover { box-shadow: var(--shadow-lg); }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--bg-tertiary);
+            padding: 4px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+        .mode-tab {
+            padding: 10px 24px;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .mode-tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 2px 8px var(--accent);
+        }
+
+        .input-box {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            transition: var(--transition);
+        }
+        .input-box:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .input-box::placeholder { color: var(--text-tertiary); }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .toolbar-left {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn:hover { background: var(--border); }
+        .btn.active { background: var(--accent); color: white; }
+
+        .submit-btn {
+            width: 44px;
+            height: 44px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px var(--accent);
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent);
+        }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .submit-btn svg { width: 20px; height: 20px; fill: white; }
+
+        .dropdown {
+            position: relative;
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+            display: none;
+            min-width: 130px;
+            z-index: 100;
+            border: 1px solid var(--border);
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .dropdown-item:hover { background: var(--bg-tertiary); }
+        .dropdown-item.selected { background: var(--accent); color: white; }
+
+        /* Reference Upload */
+        .reference-section {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .reference-section.show { display: block; }
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-secondary);
+        }
+        .upload-area:hover { border-color: var(--accent); background: var(--accent-light); }
+        .upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+        }
+        .upload-icon { opacity: 0.5; }
+        .upload-preview-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .upload-preview-item {
+            position: relative;
+            display: inline-block;
+        }
+        .upload-preview-item img {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+        .remove-btn {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 22px;
+            height: 22px;
+            background: #ef4444;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        /* Loading */
+        .inline-loading {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--accent-light);
+            border-radius: var(--radius);
+            margin-top: 16px;
+        }
+        .inline-loading.show { display: flex; }
+        .inline-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .inline-loading-text { font-size: 14px; color: var(--accent); font-weight: 500; }
+
+        /* Gallery */
+        .gallery-section { padding: 24px 0 60px; }
+        .gallery {
+            columns: 4;
+            column-gap: 20px;
+        }
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 20px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .gallery-item img, .gallery-item video {
+            width: 100%;
+            display: block;
+        }
+        .gallery-item .ratio-tag {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 4px 8px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 11px;
+            border-radius: 4px;
+            backdrop-filter: blur(4px);
+        }
+        .gallery-item.video::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .gallery-item.video:hover::after { opacity: 1; }
+
+        .actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: none;
+            gap: 6px;
+            padding: 12px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+        }
+        .gallery-item:hover .actions { display: flex; }
+        .action-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .action-btn:hover { background: white; transform: translateY(-1px); }
+        .action-btn.primary { background: var(--accent); color: white; }
+        .action-btn.primary:hover { background: var(--accent-hover); }
+        .action-btn.danger { background: rgba(239,68,68,0.9); color: white; }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            cursor: pointer;
+        }
+        .modal.show { display: flex; }
+        .modal img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: var(--radius);
+        }
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.2); }
+        .modal-close::before { content: '×'; font-size: 28px; color: white; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-tertiary);
+            column-span: all;
+        }
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .empty-state p { font-size: 15px; }
+
+        /* Responsive */
+        @media (max-width: 1200px) { .gallery { columns: 3; } }
+        @media (max-width: 768px) {
+            .gallery { columns: 2; }
+            .header h1 { font-size: 28px; }
+            .theme-switcher { position: static; transform: none; margin-top: 16px; justify-content: center; }
+        }
+        @media (max-width: 480px) { .gallery { columns: 1; } }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gallery-item { animation: fadeIn 0.3s ease; }
+
+        /* Drama Section */
+        .drama-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .drama-project-card:hover { border-color: var(--accent) !important; box-shadow: var(--shadow); }
+    
+        /* ===== 对话式智能短剧 ===== */
+        #dramaAgentPanel { display:flex; flex-direction:column; gap:14px; }
+        .agent-toolbar { background:var(--bg-primary); border:1px solid var(--border); border-radius:12px; padding:16px; }
+        .agent-newrow { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+        .agent-input-sm { padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; background:var(--bg-secondary); color:var(--text-primary); min-width:120px; }
+        .agent-synopsis { width:100%; min-height:80px; padding:12px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; background:var(--bg-secondary); color:var(--text-primary); box-sizing:border-box; }
+        .agent-btn { padding:10px 16px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; background:var(--bg-secondary); color:var(--text-primary); }
+        .agent-btn.primary { background:var(--accent); color:#fff; border:none; }
+        .agent-body { display:grid; grid-template-columns:1.1fr 0.9fr; gap:14px; align-items:start; }
+        @media (max-width:980px){ .agent-body { grid-template-columns:1fr; } }
+        .agent-chat { background:var(--bg-primary); border:1px solid var(--border); border-radius:12px; padding:16px; min-height:420px; max-height:62vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+        .chat-empty, .art-empty { color:var(--text-secondary); font-size:13px; line-height:1.7; padding:20px 4px; }
+        .bubble { max-width:92%; padding:12px 14px; border-radius:12px; font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+        .bubble.user { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:3px; }
+        .bubble.assistant { align-self:flex-start; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border); border-bottom-left-radius:3px; }
+        .bubble.sys { align-self:center; background:transparent; color:var(--text-secondary); font-size:12px; }
+        .agent-artifacts { background:var(--bg-primary); border:1px solid var(--border); border-radius:12px; padding:16px; min-height:420px; max-height:62vh; overflow-y:auto; }
+        .art-card { border:1px solid var(--border); border-radius:10px; margin-bottom:12px; overflow:hidden; }
+        .art-card h4 { margin:0; padding:10px 12px; font-size:13px; background:var(--bg-secondary); border-bottom:1px solid var(--border); cursor:pointer; }
+        .art-card pre { margin:0; padding:12px; font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-word; max-height:340px; overflow:auto; background:var(--bg-primary); color:var(--text-primary); }
+        .shot-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; padding:10px; }
+        .shot-item { border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--bg-secondary); }
+        .shot-item img, .shot-item video { width:100%; height:120px; object-fit:cover; display:block; background:#000; }
+        .shot-item .shot-meta { font-size:11px; color:var(--text-secondary); padding:4px 6px; }
+        .art-video { padding:10px; }
+        .art-video video { width:100%; border-radius:8px; background:#000; }
+        .agent-inputbar { display:flex; gap:10px; align-items:flex-end; background:var(--bg-primary); border:1px solid var(--border); border-radius:12px; padding:12px; }
+        .agent-inputbar textarea { flex:1; min-height:48px; max-height:160px; padding:12px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; background:var(--bg-secondary); color:var(--text-primary); }
+        .agent-progress { font-size:12px; color:var(--text-secondary); padding:4px 2px; }
+</style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>AI 创作</h1>
+            <p>让创作随灵感而生</p>
+            <div class="theme-switcher">
+                <button class="theme-btn active" data-theme="light" title="浅色"></button>
+                <button class="theme-btn" data-theme="dark" title="深色"></button>
+                <button class="theme-btn" data-theme="purple" title="紫色"></button>
+                <button class="theme-btn" data-theme="ocean" title="海洋"></button>
+                <button class="theme-btn" data-theme="sunset" title="日落"></button>
+            </div>
+        </header>
+
+        <main>
+            <div class="input-card">
+                <div class="mode-tabs">
+                    <button class="mode-tab active" data-mode="image">图像</button>
+                    <button class="mode-tab" data-mode="batch">批量改图</button>
+                    <button class="mode-tab" data-mode="video">视频</button>
+                    <button class="mode-tab" data-mode="drama">短剧</button>
+                </div>
+                
+                <textarea class="input-box" id="promptInput" placeholder="描述你想要创作的内容..."></textarea>
+                
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn" id="btnReference">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                            参考图
+                        </button>
+                        
+                        <div class="dropdown" id="sizeDropdown">
+                            <button class="btn" id="sizeBtn">质量 2K</button>
+                            <div class="dropdown-menu" id="sizeMenu">
+                                <div class="dropdown-item" data-size="1K">1K - 标准</div>
+                                <div class="dropdown-item selected" data-size="2K">2K - 高清</div>
+                                <div class="dropdown-item" data-size="3K">3K - 超清</div>
+                                <div class="dropdown-item" data-size="4K">4K - 极清</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown" id="ratioDropdown">
+                            <button class="btn" id="ratioBtn">比例 4:3</button>
+                            <div class="dropdown-menu" id="ratioMenu">
+                                <div class="dropdown-item" data-ratio="1:1">1:1 方形</div>
+                                <div class="dropdown-item selected" data-ratio="4:3">4:3 横版</div>
+                                <div class="dropdown-item" data-ratio="3:4">3:4 竖版</div>
+                                <div class="dropdown-item" data-ratio="16:9">16:9 宽屏</div>
+                                <div class="dropdown-item" data-ratio="9:16">9:16 竖屏</div>
+                                <div class="dropdown-item" data-ratio="3:2">3:2</div>
+                                <div class="dropdown-item" data-ratio="2:3">2:3</div>
+                                <div class="dropdown-item" data-ratio="21:9">21:9 超宽</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown" id="styleDropdown">
+                            <button class="btn" id="styleBtn">风格</button>
+                            <div class="dropdown-menu" id="styleMenu">
+                                <div class="dropdown-item selected" data-style="">无</div>
+                                <div class="dropdown-item" data-style="写实摄影">写实摄影</div>
+                                <div class="dropdown-item" data-style="动漫插画">动漫插画</div>
+                                <div class="dropdown-item" data-style="油画艺术">油画艺术</div>
+                                <div class="dropdown-item" data-style="赛博朋克">赛博朋克</div>
+                                <div class="dropdown-item" data-style="极简主义">极简主义</div>
+                                <div class="dropdown-item" data-style="水彩风格">水彩风格</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown" id="durationDropdown" style="display:none">
+                            <button class="btn" id="durationBtn">时长 5秒</button>
+                            <div class="dropdown-menu" id="durationMenu">
+                                <div class="dropdown-item" data-duration="3">3秒 · 81帧</div>
+                                <div class="dropdown-item selected" data-duration="5">5秒 · 121帧</div>
+                                <div class="dropdown-item" data-duration="10">10秒 · 241帧</div>
+                                <div class="dropdown-item" data-duration="18">18秒 · 441帧</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown" id="videoRatioDropdown" style="display:none">
+                            <button class="btn" id="videoRatioBtn">视频比例 16:9</button>
+                            <div class="dropdown-menu" id="videoRatioMenu">
+                                <div class="dropdown-item selected" data-ratio="16:9">16:9 横版</div>
+                                <div class="dropdown-item" data-ratio="9:16">9:16 竖版</div>
+                                <div class="dropdown-item" data-ratio="1:1">1:1 方形</div>
+                                <div class="dropdown-item" data-ratio="4:3">4:3</div>
+                                <div class="dropdown-item" data-ratio="3:4">3:4</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="submit-btn" id="submitBtn">
+                        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    </button>
+                </div>
+                
+                <div class="reference-section" id="referenceSection">
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="referenceFile" accept="image/*" multiple style="display:none">
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                            <span>点击或拖拽上传参考图（支持多张）</span>
+                        <small style="color:var(--text-tertiary);font-size:12px">上传多张图片，将统一使用相同提示词对每张图分别修改</small>
+                        </div>
+                        <div class="upload-preview-list" id="uploadPreviewList"></div>
+                    </div>
+                </div>
+                
+                <!-- 短剧面板 -->
+                <div class="drama-section" id="dramaSection" style="display:none">
+                    
+                    <!-- ===== 建项目表单 ===== -->
+                    <div id="dramaCreateForm" style="padding: 20px; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 16px;">
+                        <h3 style="font-size: 15px; margin-bottom: 12px; color: #d1d5db;">🎬 新建短剧项目</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" id="dramaTitleInput" placeholder="标题（如：雨窗心跳）" style="width: 100%; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px;" />
+                            <input type="number" id="dramaDurationInput" placeholder="时长/集(秒)" value="90" style="width: 100%; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px;" />
+                        </div>
+                        <textarea id="dramaSynopsisInput" placeholder="故事梗概（一句话创意或详细描述）&#10;例：下雨天，女孩鼓起勇气走进常去的咖啡店，发现窗边看书的男孩竟是新来的同事..." rows="2" style="width: 100%; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px; resize: vertical; margin-bottom: 10px;"></textarea>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" id="dramaStyleInput" placeholder="视觉风格（如：电影感写实）" style="width: 100%; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px;" />
+                            <input type="number" id="dramaSeedInput" placeholder="一致性种子(0=随机)" value="0" style="width: 100%; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px;" />
+                        </div>
+                        <button onclick="dramaNewProject()" style="width: 100%; padding: 10px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">创建项目并开始创作</button>
+                        <div style="margin-top: 8px; text-align: center; font-size: 12px; color: var(--text-secondary);">
+                            或 — 已有项目：<select id="dramaProjectSel" onchange="dramaLoadProject(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: white; padding: 2px 6px;"><option value="">加载…</option></select>
+                            <button onclick="dramaResetChat()" style="margin-left: 8px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--text-secondary); padding: 2px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">清空对话</button>
+                        </div>
+                    </div>
+
+                    <!-- ===== 创作主面板（含 8 步进度条） ===== -->
+                    <div id="dramaMainPanel" style="display: none;">
+                        <!-- 8 步进度条 -->
+                        <div id="dramaStepsBar" style="display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                            <!-- 动态填充 8 步 -->
+                        </div>
+
+                        <!-- 双栏：左对话 / 右产物 -->
+                        <div style="display: flex; gap: 16px;">
+                            
+                            <!-- 左栏：对话面板 -->
+                            <div style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
+                                <div style="font-size: 13px; color: #9ca3af; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>🤖 与创作总监对话</span>
+                                    <span id="dramaCurrentStepLabel" style="color: #6366f1; font-weight: 500;"></span>
+                                </div>
+                                <div id="dramaChatLog" style="flex: 1; overflow-y: auto; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); max-height: 60vh;">
+                                    <div class="chat-empty">🎬 和「智能短剧总监」对话：贴梗概 → 它按 Pavo 8 步流程自动推进（需求→大纲→角色设计→资产图→分镜→关键帧→视频→成片）。</div>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="text" id="dramaMessageInput" placeholder="告诉我你的想法、修改意见..." style="flex: 1; padding: 8px 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 14px;" onkeypress="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();dramaSend()}" />
+                                    <button onclick="dramaSend()" style="padding: 8px 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">发送</button>
+                                </div>
+                            </div>
+
+                            <!-- 右栏：实时产物面板 -->
+                            <div style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
+                                <div style="font-size: 13px; color: #9ca3af; margin-bottom: 8px;">📦 当前步产出</div>
+                                <div id="dramaArtifacts" style="flex: 1; overflow-y: auto; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 13px; line-height: 1.6; max-height: 60vh;">
+                                    <p style="color: #6b7280; font-weight: 500;">📦 产物将在此显示...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="inline-loading" id="inlineLoading" style="display: none;">
+                        <div class="inline-spinner"></div>
+                        <span id="inlineLoadingText" class="inline-loading-text">正在创作中，请稍候...</span>
+                    </div>
+                </div>
+
+            <div class="gallery-section">
+                <div class="gallery" id="gallery">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        </div>
+                        <p>输入描述，开始你的创作之旅</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div class="modal" id="previewModal">
+        <button class="modal-close" id="modalClose"></button>
+        <img id="previewImage" src="">
+    </div>
+
+    <script>
+        const state = {
+            mode: 'image',
+            size: '2K',
+            ratio: '4:3',
+            videoRatio: '16:9',
+            style: '',
+            duration: 5,
+            records: [],
+            referenceImages: [],
+            theme: localStorage.getItem('theme') || 'light'
+        };
+
+        // Theme
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+        }
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+        });
+        setTheme(state.theme);
+
+        // Mode tabs
+        function switchMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+            document.getElementById('promptInput').placeholder = mode === 'image' ? '描述你想要创作的内容...' : (mode === 'video' ? '描述你想要的视频...' : (mode === 'batch' ? '输入修改提示词（如：转换为油画风格、增加赛博朋克元素）' : '短剧创作'));
+            // 图像模式选项
+            const showSizeRatio = mode === 'image' || mode === 'batch';
+            document.getElementById('sizeDropdown').style.display = showSizeRatio ? 'block' : 'none';
+            document.getElementById('ratioDropdown').style.display = showSizeRatio ? 'block' : 'none';
+            // 批量改图模式选项
+            const showBatchUpload = mode === 'batch';
+            document.getElementById('referenceSection').style.display = showBatchUpload ? 'block' : '';
+            document.getElementById('btnReference').style.display = showBatchUpload ? 'inline-flex' : '';
+            // 视频模式选项
+            document.getElementById('durationDropdown').style.display = mode === 'video' ? 'block' : 'none';
+            document.getElementById('videoRatioDropdown').style.display = mode === 'video' ? 'block' : 'none';
+            // 短剧面板
+            document.getElementById('dramaSection').style.display = mode === 'drama' ? 'block' : 'none';
+                    document.getElementById('referenceSection').classList.remove('show');
+            document.getElementById('btnReference').classList.remove('active');
+            if (mode === 'batch') {
+                // 批量改图模式自动显示上传区域
+                document.getElementById('referenceSection').classList.add('show');
+                document.getElementById('btnReference').classList.add('active');
+                document.getElementById('uploadPlaceholder').querySelector('small').textContent = '批量改图模式：上传多张图片，将统一使用相同提示词对每张图分别修改';
+            } else if (mode === 'drama') {
+                loadDramaProjects();
+            } else {
+                clearReferenceImages();
+            }
+        }
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+        });
+
+        // Reference
+        document.getElementById('btnReference').addEventListener('click', () => {
+            const section = document.getElementById('referenceSection');
+            const btn = document.getElementById('btnReference');
+            section.classList.toggle('show');
+            btn.classList.toggle('active');
+            if (!section.classList.contains('show')) clearReferenceImages();
+        });
+        document.getElementById('uploadArea').addEventListener('click', () => document.getElementById('referenceFile').click());
+        document.getElementById('referenceFile').addEventListener('change', (e) => { 
+            Array.from(e.target.files).forEach(f => processFile(f));
+        });
+        document.getElementById('uploadArea').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.style.borderColor = 'var(--accent)'; });
+        document.getElementById('uploadArea').addEventListener('dragleave', (e) => { e.currentTarget.style.borderColor = ''; });
+        document.getElementById('uploadArea').addEventListener('drop', (e) => {
+            e.preventDefault();
+            Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')).forEach(f => processFile(f));
+        });
+
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.referenceImages.push(e.target.result);
+                renderReferencePreviews();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderReferencePreviews() {
+            const container = document.getElementById('uploadPreviewList');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            
+            if (state.referenceImages.length === 0) {
+                container.innerHTML = '';
+                placeholder.style.display = 'flex';
+                return;
+            }
+            
+            placeholder.style.display = 'none';
+            container.innerHTML = state.referenceImages.map((img, i) => `
+                <div class="upload-preview-item">
+                    <img src="${img}">
+                    <button class="remove-btn" onclick="removeReferenceImage(${i})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeReferenceImage(index) {
+            state.referenceImages.splice(index, 1);
+            renderReferencePreviews();
+        }
+
+        function clearReferenceImages() {
+            state.referenceImages = [];
+            document.getElementById('referenceFile').value = '';
+            renderReferencePreviews();
+        }
+
+        // Dropdowns
+        function setupDropdown(btnId, menuId, callback) {
+            const btn = document.getElementById(btnId);
+            const menu = document.getElementById(menuId);
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+                menu.classList.toggle('show');
+            });
+            menu.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    menu.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
+                    item.classList.add('selected');
+                    callback(item);
+                    menu.classList.remove('show');
+                });
+            });
+        }
+        setupDropdown('sizeBtn', 'sizeMenu', (item) => { state.size = item.dataset.size; document.getElementById('sizeBtn').textContent = '质量 ' + item.dataset.size; });
+        setupDropdown('ratioBtn', 'ratioMenu', (item) => { state.ratio = item.dataset.ratio; document.getElementById('ratioBtn').textContent = '比例 ' + item.dataset.ratio; });
+        setupDropdown('styleBtn', 'styleMenu', (item) => { state.style = item.dataset.style; document.getElementById('styleBtn').textContent = item.dataset.style || '风格'; });
+        setupDropdown('durationBtn', 'durationMenu', (item) => { state.duration = parseInt(item.dataset.duration); document.getElementById('durationBtn').textContent = '时长 ' + item.dataset.duration + '秒'; });
+        setupDropdown('videoRatioBtn', 'videoRatioMenu', (item) => { state.videoRatio = item.dataset.ratio; document.getElementById('videoRatioBtn').textContent = '视频比例 ' + item.dataset.ratio; });
+
+        document.addEventListener('click', () => document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show')));
+
+        // Modal
+        document.getElementById('modalClose').addEventListener('click', closePreview);
+        document.getElementById('previewModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closePreview(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });
+        function previewImage(url) { document.getElementById('previewImage').src = url; document.getElementById('previewModal').classList.add('show'); }
+        function closePreview() { document.getElementById('previewModal').classList.remove('show'); }
+
+        // Generate
+        document.getElementById('submitBtn').addEventListener('click', generate);
+        function showLoading(text = '正在创作中，请稍候...') { 
+            const el = document.getElementById('inlineLoading');
+            el.classList.add('show');
+            document.getElementById('inlineLoadingText').textContent = text;
+        }
+        function hideLoading() { document.getElementById('inlineLoading').classList.remove('show'); }
+        function updateProgress(text) { document.getElementById('inlineLoadingText').textContent = text; }
+
+        async function generate() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) return alert('请输入描述内容');
+            
+            const fullPrompt = state.style ? `${prompt}，${state.style}风格` : prompt;
+            showLoading();
+            document.getElementById('submitBtn').disabled = true;
+            
+            try {
+                if (state.mode === 'image') {
+                    if (state.referenceImages.length > 0) {
+                        await submitImageTask(fullPrompt, state.referenceImages, state.size, state.ratio);
+                    } else {
+                        await submitImageTask(fullPrompt, null, state.size, state.ratio);
+                    }
+                } else if (state.mode === 'batch') {
+                    // 批量改图模式：逐张处理
+                    if (state.referenceImages.length === 0) {
+                        throw new Error('请至少上传一张参考图');
+                    }
+                    await runBatchGeneration(fullPrompt);
+                } else {
+                    // 视频模式：异步提交 + 轮询
+                    let videoArgs = { prompt: fullPrompt, duration: state.duration, ratio: state.videoRatio, poll: false };
+                    if (state.referenceImages.length > 1) {
+                        videoArgs.images = state.referenceImages;
+                        videoArgs.mode = 'keyframes';
+                    } else if (state.referenceImages.length === 1) {
+                        videoArgs.image_url = state.referenceImages[0];
+                    }
+                    await runVideoGeneration(videoArgs);
+                }
+            } catch(e) {
+                hideLoading();
+                document.getElementById('submitBtn').disabled = false;
+                alert('生成失败: ' + e.message);
+            } finally {
+                // 无论成功还是失败，确保发送按钮最终可用
+                hideLoading();
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        // ==================== 异步生图流程 ====================
+        
+        async function submitImageTask(prompt, referenceImages, size, ratio, skipHistory = false) {
+            showLoading('📤 正在提交生图任务...');
+            
+            // Step 1: 异步提交任务
+            const submitUrl = '/api/image/generate-async';
+            const body = { prompt, size, ratio };
+            if (referenceImages && referenceImages.length > 0) {
+                body.reference_images = referenceImages;
+            }
+            
+            const res = await fetch(submitUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            
+            if (data.error || !data.task_id) {
+                throw new Error(data.error || '提交任务失败');
+            }
+            
+            const taskId = data.task_id;
+            showLoading(`⏳ 任务已提交 (${taskId})，等待开始执行...`);
+            
+            // Step 2: 轮询状态（每 2 秒一次）
+            return await pollImageTask(taskId, skipHistory);
+        }
+        
+        async function pollImageTask(taskId, skipHistory = false) {
+            showLoading('⏳ 等待开始执行...');
+            let lastProgress = -1;
+            let attempts = 0;
+            const maxAttempts = 600; // 最多 20 分钟
+            
+            while (attempts < maxAttempts) {
+                await sleep(2000);
+                attempts++;
+                
+                try {
+                    const res = await fetch(`/api/image/task/${taskId}`);
+                    if (!res.ok) {
+                        throw new Error(`轮询失败: HTTP ${res.status} ${res.statusText}`);
+                    }
+                    const task = await res.json();
+                    
+                    // 错误处理：如果轮询接口本身出错
+                    if (!task || !task.task_id) {
+                        throw new Error('轮询响应格式异常');
+                    }
+                    
+                    if (task.status === 'pending') {
+                        showLoading(`⏳ 排队中 (${attempts}s)...`);
+                    } else if (task.status === 'running') {
+                        // 只显示有变化的进度
+                        if (task.progress !== lastProgress) {
+                            lastProgress = task.progress;
+                            const pct = task.progress || Math.min(attempts * 2, 99);
+                            showLoading(`🎨 生成中... ${pct}%`);
+                        }
+                    } else if (task.status === 'completed') {
+                        hideLoading();
+                        document.getElementById('submitBtn').disabled = false;
+                        showLoading('✅ 生成完成！正在刷新...');
+                        if (!skipHistory) await loadHistory(true);
+                        if (!skipHistory) alert('生图成功！');
+                        // Always return the task so callers can use the result URL
+                        return task;
+                    } else if (task.status === 'failed') {
+                        hideLoading();
+                        document.getElementById('submitBtn').disabled = false;
+                        throw new Error(task.error || '生图失败');
+                    }
+                } catch(e) {
+                    if (e.message.includes('生图失败') || e.message.includes('生成失败')) {
+                        hideLoading();
+                        document.getElementById('submitBtn').disabled = false;
+                        throw e;
+                    }
+                    console.warn(`轮询异常 (${attempts}s):`, e.message);
+                }
+            }
+        }
+
+        // ==================== 异步批量改图流程 ====================
+        
+        async function runBatchGeneration(basePrompt) {
+            const images = [...state.referenceImages];
+            const total = images.length;
+            const results = [];
+            let failCount = 0;
+            
+            for (let i = 0; i < total; i++) {
+                updateProgress(`🎨 正在处理第 ${i + 1}/${total} 张...`);
+                
+                try {
+                    const res = await fetch('/api/image/generate-async', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            prompt: basePrompt,
+                            reference_images: [images[i]],
+                            size: state.size,
+                            ratio: state.ratio,
+                        }),
+                    });
+                    const data = await res.json();
+                    if (data.error || !data.task_id) throw new Error(data.error || '提交失败');
+                    
+                    // 轮询单张结果，跳过 loadHistory 避免重复刷新
+                    const result = await pollImageTask(data.task_id, true);
+                    if (result && result.url) {
+                        results.push(result.url);
+                    }
+                } catch(e) {
+                    failCount++;
+                    console.error(`第 ${i + 1} 张处理失败:`, e);
+                }
+            }
+            
+            await loadHistory(true);
+            let msg = `批量改图完成！成功 ${results.length} 张`;
+            if (failCount > 0) msg += `，${failCount} 张失败`;
+            alert(msg);
+            
+            // 恢复发送按钮
+            hideLoading();
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // ==================== 异步视频生成流程 ====================
+        
+        async function runVideoGeneration(videoArgs) {
+            showLoading('📤 正在提交视频任务...');
+            
+            // 提交异步任务
+            const res = await fetch('/api/video/generate-async', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(videoArgs),
+            });
+            const data = await res.json();
+            
+            if (data.error || !data.task_id) {
+                throw new Error(data.error || '提交任务失败');
+            }
+            
+            const taskId = data.task_id;
+            showLoading(`⏳ 视频任务已提交 (${taskId})，等待执行...`);
+            
+            // 轮询状态
+            let attempts = 0;
+            const maxAttempts = 300; // 最多 10 分钟
+            
+            while (attempts < maxAttempts) {
+                await sleep(3000);
+                attempts++;
+                
+                try {
+                    const pollRes = await fetch(`/api/video/task/${taskId}`);
+                    const task = await pollRes.json();
+                    
+                    if (task.status === 'queued' || task.status === 'pending') {
+                        showLoading(`⏳ 排队中... (${Math.round((attempts / maxAttempts) * 100)}%)`);
+                    } else if (task.status === 'processing') {
+                        const pct = task.progress || Math.min(attempts * 3, 95);
+                        showLoading(`🎬 视频中... ${pct}%`);
+                    } else if (task.status === 'completed') {
+                        hideLoading();
+                        document.getElementById('submitBtn').disabled = false;
+                        showLoading('✅ 视频生成完成！正在刷新...');
+                        await loadHistory(true);
+                        alert('视频生成成功！');
+                        return; // ⚠️ 必须 return，避免落入超时报错
+                    } else if (task.status === 'failed') {
+                        throw new Error(task.error || '视频生成失败');
+                    }
+                } catch(e) {
+                    if (e.message.includes('视频生成失败') || e.message.includes('生成失败')) throw e;
+                    console.warn('轮询异常:', e.message);
+                }
+            }
+        }
+
+        // ==================== 工具函数 ====================
+        
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        async function callTool(name, args) {
+            const res = await fetch('/api/tools/call', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tool_name: name, arguments: args })
+            });
+            const data = await res.json();
+            if (data.status !== 'success') throw new Error(data.error || '生成失败');
+            return data.result;
+        }
+
+        // Gallery - 分页加载
+        state.page = 1;
+        state.pageSize = 20;
+        state.hasMore = true;
+        state.loading = false;
+
+        async function loadHistory(reset = false) {
+            if (state.loading) return;
+            
+            if (reset) {
+                state.page = 1;
+                state.records = [];
+                state.hasMore = true;
+            }
+            
+            if (!state.hasMore && !reset) return;
+            
+            state.loading = true;
+            renderLoadIndicator();
+            
+            try {
+                const offset = (state.page - 1) * state.pageSize;
+                const res = await fetch(`/api/media?limit=${state.pageSize}&offset=${offset}`);
+                const data = await res.json();
+                const newRecords = data.records || [];
+                
+                if (reset) {
+                    state.records = newRecords;
+                } else {
+                    state.records = [...state.records, ...newRecords];
+                }
+                
+                state.hasMore = newRecords.length >= state.pageSize;
+                state.page++;
+                renderGallery();
+            } catch(e) { 
+                console.error('加载失败:', e); 
+            } finally {
+                state.loading = false;
+            }
+        }
+
+        function renderLoadIndicator() {
+            // 已在 renderGallery 中处理
+        }
+
+        function reusePrompt(prompt) {
+            const input = document.getElementById('promptInput');
+            input.value = prompt;
+            input.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function downloadFile(url, type) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agensclaw_${Date.now()}.${type === 'video' ? 'mp4' : 'png'}`;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function deleteRecord(id) {
+            if (!confirm('确定删除？')) return;
+            fetch('/api/media/delete?id=' + id).then(() => loadHistory(true));
+        }
+
+        // 下拉刷新提示
+        const pullRefreshTip = document.createElement('div');
+        pullRefreshTip.id = 'pullRefreshTip';
+        pullRefreshTip.style.cssText = 'text-align:center;padding:0;background:var(--bg-secondary);overflow:hidden;max-height:0;transition:max-height 0.3s, padding 0.3s;font-size:14px;color:var(--text-secondary);';
+        pullRefreshTip.textContent = '↓ 下拉刷新';
+        document.querySelector('.app-container').insertBefore(pullRefreshTip, document.querySelector('.app-container').firstChild);
+
+        // 触摸事件处理
+        let touchStartY = 0;
+        let isPulling = false;
+
+        document.addEventListener('touchstart', (e) => {
+            if (window.scrollY === 0) {
+                touchStartY = e.touches[0].clientY;
+                isPulling = false;
+            }
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (window.scrollY === 0 && touchStartY > 0) {
+                const pullDistance = e.touches[0].clientY - touchStartY;
+                if (pullDistance > 0 && pullDistance < 150) {
+                    isPulling = true;
+                    pullRefreshTip.style.maxHeight = Math.min(pullDistance, 60) + 'px';
+                    pullRefreshTip.style.padding = pullDistance > 50 ? '12px 0' : '0';
+                    pullRefreshTip.textContent = pullDistance > 80 ? '↑ 释放刷新' : '↓ 下拉刷新';
+                }
+            }
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (isPulling && window.scrollY === 0) {
+                pullRefreshTip.style.maxHeight = '40px';
+                pullRefreshTip.style.padding = '12px 0';
+                pullRefreshTip.textContent = '刷新中...';
+                
+                loadHistory(true).then(() => {
+                    pullRefreshTip.textContent = '✓ 已刷新';
+                    setTimeout(() => {
+                        pullRefreshTip.style.maxHeight = '0';
+                        pullRefreshTip.style.padding = '0';
+                    }, 500);
+                });
+            }
+            touchStartY = 0;
+            isPulling = false;
+        });
+
+        // 键盘快捷键刷新
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                e.preventDefault();
+                loadHistory(true);
+            }
+        });
+
+        // 滚动加载更多
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight;
+                
+                if (scrollTop + clientHeight >= scrollHeight - 300) {
+                    if (!state.loading && state.hasMore) {
+                        loadHistory();
+                    }
+                }
+            }, 100);
+        });
+
+        // 加载状态指示
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const empty = document.getElementById('emptyState');
+            
+            // 移除旧的加载指示器
+            const oldIndicator = gallery.querySelector('.load-more');
+            if (oldIndicator) oldIndicator.remove();
+            
+            if (state.records.length === 0) {
+                gallery.innerHTML = '';
+                gallery.appendChild(empty);
+                return;
+            }
+            
+            gallery.innerHTML = '';
+            state.records.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item' + (record.type === 'video' ? ' video' : '');
+                
+                // 添加比例标签
+                if (record.ratio) {
+                    const ratioTag = document.createElement('div');
+                    ratioTag.className = 'ratio-tag';
+                    ratioTag.textContent = record.ratio;
+                    item.appendChild(ratioTag);
+                }
+                
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+                
+                const reuseBtn = document.createElement('button');
+                reuseBtn.className = 'action-btn primary';
+                reuseBtn.textContent = '做同款';
+                reuseBtn.addEventListener('click', (e) => { e.stopPropagation(); reusePrompt(record.prompt || ''); });
+                
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'action-btn';
+                downloadBtn.textContent = '下载';
+                downloadBtn.addEventListener('click', (e) => { e.stopPropagation(); downloadFile(record.url, record.type); });
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'action-btn danger';
+                deleteBtn.textContent = '×';
+                deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteRecord(record.id); });
+                
+                actions.append(reuseBtn, downloadBtn, deleteBtn);
+                
+                if (record.type === 'video') {
+                    const video = document.createElement('video');
+                    video.src = record.url;
+                    video.controls = true;
+                    item.appendChild(video);
+                } else {
+                    const img = document.createElement('img');
+                    img.src = record.url;
+                    img.addEventListener('click', () => previewImage(record.url));
+                    item.appendChild(img);
+                }
+                
+                item.appendChild(actions);
+                gallery.appendChild(item);
+            });
+            
+            // 添加加载状态
+            if (state.hasMore && state.records.length > 0) {
+                const indicator = document.createElement('div');
+                indicator.className = 'load-more';
+                indicator.style.cssText = 'text-align:center;padding:20px;color:var(--text-tertiary);column-span:all;';
+                indicator.textContent = state.loading ? '加载中...' : '滚动加载更多';
+                gallery.appendChild(indicator);
+            } else if (!state.hasMore && state.records.length > 0) {
+                const indicator = document.createElement('div');
+                indicator.className = 'load-more';
+                indicator.style.cssText = 'text-align:center;padding:20px;color:var(--text-tertiary);column-span:all;';
+                indicator.textContent = '已加载全部';
+                gallery.appendChild(indicator);
+            }
+        }
+
+        // Init
+        loadHistory(true);
+
+        // ==================== 短剧功能 ====================
+        
+        const DRAMA_STAGES = [
+            { id: 'structure', name: '架构', icon: '🏗️' },
+            { id: 'outline', name: '大纲', icon: '📋' },
+            { id: 'detailed', name: '细纲', icon: '📝' },
+            { id: 'episodes', name: '剧集', icon: '🎬' },
+            { id: 'prompts', name: '提示词', icon: '✨' },
+            { id: 'assets', name: '图片资产', icon: '🖼️' },
+            { id: 'storyboard', name: '分镜', icon: '🎞️' },
+            { id: 'videos', name: '视频', icon: '🎥' },
+            { id: 'compose', name: '合成', icon: '🎬' },
+        ];
+        
+        let currentProject = null;
+        let currentStageIndex = 0;
+        
+
+        
+        // 剧本文件上传
+        let uploadedScript = '';
+        document.getElementById('scriptFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedScript = ev.target.result;
+                    document.getElementById('dramaInput').value = uploadedScript;
+                };
+                reader.readAsText(file);
+            }
+        });
+        
+        async function startDramaPipeline() {
+            const title = document.getElementById('dramaTitle').value.trim();
+            const inputText = document.getElementById('dramaInput').value.trim();
+            const genre = document.getElementById('dramaGenre').value;
+            const style = document.getElementById('dramaStyle').value;
+            const duration = parseInt(document.getElementById('dramaDuration').value);
+            const episodes = parseInt(document.getElementById('dramaEpisodes').value);
+            const seed = parseInt(document.getElementById('dramaSeed').value) || 0;
+            const negativePrompt = document.getElementById('dramaNegPrompt').value.trim();
+            const subtitleFont = document.getElementById('dramaSubtitleFont').value.trim();
+            
+            if (!title) return alert('请输入短剧标题');
+            if (!inputText && !uploadedScript) return alert('请输入故事梗概或上传剧本');
+            
+            const synopsis = uploadedScript ? '' : inputText;
+            const script = uploadedScript || inputText;
+            const inputType = uploadedScript ? 'script' : 'synopsis';
+            
+            const btn = document.getElementById('dramaStartBtn');
+            btn.disabled = true;
+            btn.textContent = '创建中...';
+            
+            try {
+                const res = await fetch('/api/drama/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title, synopsis, script, input_type: inputType,
+                        genre, style, target_duration: duration, episode_count: episodes,
+                        seed, negative_prompt: negativePrompt,
+                        subtitle_font: subtitleFont || null
+                    })
+                });
+                const project = await res.json();
+                if (project.error) throw new Error(project.error);
+                
+                currentProject = project;
+                showWorkspace();
+                
+            } catch(e) {
+                alert('创建失败: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '开始创作';
+            }
+        }
+        
+        function showWorkspace() {
+            document.getElementById('dramaEntryPanel').style.display = 'none';
+            document.getElementById('dramaWorkspace').style.display = 'block';
+            document.getElementById('workspaceTitle').textContent = currentProject.title;
+            document.getElementById('workspaceSubtitle').textContent = `${currentProject.genre || '短剧'} · ${currentProject.target_duration}秒/集 · ${currentProject.episode_count}集`;
+            
+            renderStageNav();
+            loadStageContent(0);
+        }
+        
+        function backToEntry() {
+            document.getElementById('dramaEntryPanel').style.display = 'block';
+            document.getElementById('dramaWorkspace').style.display = 'none';
+            loadDramaProjects();
+        }
+        
+        function renderStageNav() {
+            const nav = document.getElementById('stageNav');
+            nav.innerHTML = DRAMA_STAGES.map((stage, i) => {
+                const progress = currentProject.stage_progress?.[stage.id];
+                const statusClass = progress === 'done' ? 'done' : (i === currentStageIndex ? 'active' : '');
+                return `<button class="stage-nav-btn ${statusClass}" onclick="loadStageContent(${i})" style="padding:10px 16px;background:${statusClass === 'active' ? 'var(--accent)' : statusClass === 'done' ? '#10b981' : 'var(--bg-tertiary)'};color:${statusClass ? 'white' : 'var(--text-primary)'};border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:var(--transition)">
+                    ${stage.icon} ${stage.name}
+                </button>`;
+            }).join('');
+        }
+        
+        async function loadStageContent(index) {
+            currentStageIndex = index;
+            const stage = DRAMA_STAGES[index];
+            const content = document.getElementById('stageContent');
+            
+            content.innerHTML = `<div style="text-align:center;padding:40px"><div class="inline-spinner" style="margin:0 auto 12px"></div>加载中...</div>`;
+            
+            // 刷新项目数据
+            try {
+                const res = await fetch(`/api/drama?project_id=${currentProject.id}`);
+                currentProject = await res.json();
+            } catch(e) {}
+            
+            renderStageNav();
+            
+            // 根据阶段渲染内容
+            switch(stage.id) {
+                case 'structure': renderStructureStage(content); break;
+                case 'outline': renderOutlineStage(content); break;
+                case 'detailed': renderDetailedStage(content); break;
+                case 'episodes': renderEpisodesStage(content); break;
+                case 'prompts': renderPromptsStage(content); break;
+                case 'assets': renderAssetsStage(content); break;
+                case 'storyboard': renderStoryboardStage(content); break;
+                case 'videos': renderVideosStage(content); break;
+                case 'compose': renderComposeStage(content); break;
+            }
+            
+            // 更新按钮状态
+            document.getElementById('stagePrevBtn').style.display = index === 0 ? 'none' : 'block';
+            const nextBtn = document.getElementById('stageNextBtn');
+            if (index === DRAMA_STAGES.length - 1) {
+                nextBtn.textContent = '完成';
+            } else {
+                nextBtn.textContent = '执行并下一步';
+            }
+        }
+        
+        function renderStructureStage(container) {
+            let structure = null;
+            try {
+                structure = currentProject.structure ? (typeof currentProject.structure === 'string' ? JSON.parse(currentProject.structure) : currentProject.structure) : null;
+            } catch(e) {}
+            
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🏗️ 故事架构</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">从梗概推导人物卡、三幕结构、核心冲突</p>
+                ${structure ? `
+                    <div style="background:var(--bg-secondary);padding:16px;border-radius:8px;margin-bottom:12px">
+                        <p><strong>核心冲突：</strong>${structure.core_conflict || ''}</p>
+                        <p><strong>世界观：</strong>${structure.world_setting || ''}</p>
+                        <p><strong>视觉风格：</strong>${structure.visual_style || ''}</p>
+                        <p><strong>目标受众：</strong>${structure.target_audience || ''}</p>
+                        
+                        ${structure.characters ? `
+                            <div style="margin-top:12px">
+                                <strong>角色 (${structure.characters.length})：</strong>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px">
+                                    ${structure.characters.map(c => `
+                                        <div style="background:var(--bg-primary);padding:8px;border-radius:6px;font-size:12px">
+                                            <p style="font-weight:600">${c.name} (${c.role || ''})</p>
+                                            <p style="color:var(--text-secondary)">${c.personality || ''}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        ${structure.three_act_structure ? `
+                            <div style="margin-top:12px">
+                                <strong>三幕结构：</strong>
+                                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;font-size:12px">
+                                    <div style="background:var(--bg-primary);padding:8px;border-radius:6px">
+                                        <p style="font-weight:600;color:var(--accent)">第一幕</p>
+                                        <p>${structure.three_act_structure.act1_setup?.title || ''}</p>
+                                    </div>
+                                    <div style="background:var(--bg-primary);padding:8px;border-radius:6px">
+                                        <p style="font-weight:600;color:var(--accent)">第二幕</p>
+                                        <p>${structure.three_act_structure.act2_confrontation?.title || ''}</p>
+                                    </div>
+                                    <div style="background:var(--bg-primary);padding:8px;border-radius:6px">
+                                        <p style="font-weight:600;color:var(--accent)">第三幕</p>
+                                        <p>${structure.three_act_structure.act3_resolution?.title || ''}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <button onclick="runStage('structure')" class="btn" style="margin-top:8px">重新生成</button>
+                ` : `
+                    <button onclick="runStage('structure')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                        生成架构
+                    </button>
+                `}
+            `;
+        }
+        
+        function renderOutlineStage(container) {
+            const outline = currentProject.outline ? JSON.parse(currentProject.outline) : null;
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">📋 大纲生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">基于架构生成分集大纲</p>
+                ${outline ? `
+                    <div style="background:var(--bg-secondary);padding:16px;border-radius:8px;margin-bottom:12px">
+                        <p><strong>标题：</strong>${outline.title || currentProject.title}</p>
+                        <p><strong>一句话：</strong>${outline.logline || ''}</p>
+                        <p><strong>类型：</strong>${outline.genre || ''}</p>
+                        <p><strong>主题：</strong>${outline.theme || ''}</p>
+                        <p><strong>核心冲突：</strong>${outline.main_conflict || ''}</p>
+                        <p><strong>结局：</strong>${outline.resolution || ''}</p>
+                        ${outline.episodes ? `<p style="margin-top:8px"><strong>剧集：</strong>${outline.episodes.map(e => `第${e.episode_number}集: ${e.title}`).join('、')}</p>` : ''}
+                    </div>
+                    <button onclick="runStage('outline')" class="btn" style="margin-top:8px">重新生成</button>
+                ` : `
+                    <button onclick="runStage('outline')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                        生成大纲
+                    </button>
+                `}
+            `;
+        }
+        
+        function renderDetailedStage(container) {
+            const hasData = currentProject.characters?.length > 0 || currentProject.scenes?.length > 0;
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">📝 细纲生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">生成详细的场景、角色、道具定义</p>
+                ${hasData ? `
+                    <div style="margin-bottom:16px">
+                        <h5 style="margin-bottom:8px">角色 (${currentProject.characters?.length || 0})</h5>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+                            ${(currentProject.characters || []).map(c => `
+                                <div style="background:var(--bg-secondary);padding:12px;border-radius:8px">
+                                    <p style="font-weight:600">${c.name}</p>
+                                    <p style="font-size:12px;color:var(--text-secondary)">${c.personality || ''}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px">
+                        <h5 style="margin-bottom:8px">场景 (${currentProject.scenes?.length || 0})</h5>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+                            ${(currentProject.scenes || []).map(s => `
+                                <div style="background:var(--bg-secondary);padding:12px;border-radius:8px">
+                                    <p style="font-weight:600">${s.name}</p>
+                                    <p style="font-size:12px;color:var(--text-secondary)">${s.location || ''}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="runStage('detailed')" class="btn">重新生成</button>
+                ` : `
+                    <button onclick="runStage('detailed')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                        生成细纲
+                    </button>
+                `}
+            `;
+        }
+        
+        function renderEpisodesStage(container) {
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🎬 剧集生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">生成各集详细内容</p>
+                ${currentProject.episodes?.length > 0 ? `
+                    <div style="display:grid;gap:12px">
+                        ${(currentProject.episodes || []).map(ep => `
+                            <div style="background:var(--bg-secondary);padding:16px;border-radius:8px">
+                                <p style="font-weight:600;margin-bottom:4px">${ep.title}</p>
+                                <p style="font-size:13px;color:var(--text-secondary)">${ep.description || '暂无描述'}</p>
+                                <p style="font-size:12px;color:var(--text-tertiary);margin-top:8px">场景: ${ep.scenes?.length || 0} · 镜头: ${ep.shots?.length || 0}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : '<p style="color:var(--text-tertiary)">请先完成细纲生成</p>'}
+            `;
+        }
+        
+        function renderPromptsStage(container) {
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">✨ 提示词生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">为场景、角色、道具生成AI图片提示词</p>
+                ${(currentProject.characters?.length > 0 || currentProject.scenes?.length > 0) ? `
+                    <div style="margin-bottom:16px">
+                        <h5 style="margin-bottom:8px">角色提示词</h5>
+                        ${(currentProject.characters || []).filter(c => c.prompt).map(c => `
+                            <div style="background:var(--bg-secondary);padding:12px;border-radius:8px;margin-bottom:8px">
+                                <p style="font-weight:600;margin-bottom:4px">${c.name}</p>
+                                <p style="font-size:12px;color:var(--text-secondary);word-break:break-all">${c.prompt}</p>
+                            </div>
+                        `).join('') || '<p style="color:var(--text-tertiary)">暂无提示词</p>'}
+                    </div>
+                    <button onclick="runStage('prompts')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                        生成提示词
+                    </button>
+                ` : '<p style="color:var(--text-tertiary)">请先完成细纲生成</p>'}
+            `;
+        }
+        
+        function renderAssetsStage(container) {
+            const hasAssets = currentProject.characters?.some(c => c.image_url) || currentProject.scenes?.some(s => s.image_url);
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🖼️ 图片资产生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">根据提示词生成角色、场景、道具图片</p>
+                ${hasAssets ? `
+                    <div style="margin-bottom:16px">
+                        <h5 style="margin-bottom:8px">角色图片</h5>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+                            ${(currentProject.characters || []).filter(c => c.image_url).map(c => `
+                                <div style="text-align:center">
+                                    <img src="${c.image_url}" style="width:100%;border-radius:8px;margin-bottom:4px">
+                                    <p style="font-size:12px">${c.name}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px">
+                        <h5 style="margin-bottom:8px">场景图片</h5>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+                            ${(currentProject.scenes || []).filter(s => s.image_url).map(s => `
+                                <div>
+                                    <img src="${s.image_url}" style="width:100%;border-radius:8px;margin-bottom:4px">
+                                    <p style="font-size:12px">${s.name}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="runStage('assets')" class="btn">重新生成</button>
+                ` : `
+                    <button onclick="runStage('assets')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                        生成图片资产
+                    </button>
+                `}
+            `;
+        }
+        
+        function renderStoryboardStage(container) {
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🎞️ 分镜提示词生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">为每个镜头生成图片和视频提示词</p>
+                ${currentProject.shots?.length > 0 ? `
+                    <div style="max-height:400px;overflow-y:auto">
+                        ${(currentProject.shots || []).slice(0, 20).map(shot => `
+                            <div style="background:var(--bg-secondary);padding:12px;border-radius:8px;margin-bottom:8px">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                                    <span style="font-weight:600;font-size:13px">${shot.id}</span>
+                                    <span style="font-size:12px;color:var(--text-tertiary)">${shot.duration}秒 · ${shot.camera || '固定'}</span>
+                                </div>
+                                <p style="font-size:13px;margin-bottom:4px">${shot.description}</p>
+                                ${shot.dialogue ? `<p style="font-size:12px;color:var(--accent);font-style:italic">"${shot.dialogue}"</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p style="font-size:12px;color:var(--text-tertiary);margin-top:8px">共 ${currentProject.shots?.length || 0} 个镜头</p>
+                    <button onclick="runStage('storyboard')" class="btn" style="margin-top:12px">重新生成</button>
+                ` : '<p style="color:var(--text-tertiary)">请先完成提示词生成</p>'}
+            `;
+        }
+        
+        function renderVideosStage(container) {
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🎥 视频生成</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">根据分镜生成每个镜头的视频</p>
+                ${currentProject.shots?.length > 0 ? `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;max-height:500px;overflow-y:auto">
+                        ${(currentProject.shots || []).map(shot => `
+                            <div style="background:var(--bg-secondary);border-radius:8px;overflow:hidden">
+                                ${shot.video_url ? `
+                                    <video src="${shot.video_url}" controls style="width:100%"></video>
+                                ` : shot.image_url ? `
+                                    <img src="${shot.image_url}" style="width:100%">
+                                ` : `
+                                    <div style="height:120px;background:var(--bg-tertiary);display:flex;align-items:center;justify-content:center;color:var(--text-tertiary)">待生成</div>
+                                `}
+                                <div style="padding:8px">
+                                    <p style="font-size:11px;font-weight:600">${shot.id}</p>
+                                    <p style="font-size:11px;color:var(--text-tertiary)">${shot.duration}秒</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="runStage('videos')" style="width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:16px">
+                        生成视频
+                    </button>
+                ` : '<p style="color:var(--text-tertiary)">请先完成分镜生成</p>'}
+            `;
+        }
+        
+        function renderComposeStage(container) {
+            const completedShots = currentProject.shots?.filter(s => s.video_url)?.length || 0;
+            const totalShots = currentProject.shots?.length || 0;
+            container.innerHTML = `
+                <h4 style="margin-bottom:16px">🎬 合成单集</h4>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">将分镜视频合成为完整剧集</p>
+                <div style="background:var(--bg-secondary);padding:20px;border-radius:8px;text-align:center">
+                    <p style="font-size:48px;margin-bottom:12px">🎬</p>
+                    <p style="font-size:18px;font-weight:600;margin-bottom:8px">${currentProject.title}</p>
+                    <p style="color:var(--text-secondary);margin-bottom:16px">已完成 ${completedShots}/${totalShots} 个镜头</p>
+                    <div style="display:flex;gap:12px;justify-content:center">
+                        ${completedShots > 0 ? `
+                            <button onclick="runStage('compose')" style="padding:14px 32px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                                合成视频
+                            </button>
+                        ` : ''}
+                        <button onclick="runAllStages()" style="padding:14px 32px;background:#10b981;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                            一键执行所有阶段
+                        </button>
+                        <button onclick="runSequential()" style="padding:14px 32px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">
+                            逐步闭环执行
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function pollTask(taskId, onProgress) {
+            let attempts = 0;
+            const maxAttempts = 600;
+            while (attempts < maxAttempts) {
+                await new Promise(r => setTimeout(r, 2000));
+                try {
+                    const res = await fetch(`/api/task/${taskId}`);
+                    const task = await res.json();
+                    if (onProgress) onProgress(task);
+                    if (task.status === 'completed') return task.result;
+                    if (task.status === 'failed') throw new Error(task.error || '任务失败');
+                } catch(e) {
+                    if (attempts > 5) throw e;
+                }
+                attempts++;
+            }
+            throw new Error('任务超时');
+        }
+        
+        async function refreshProject() {
+            try {
+                const res = await fetch(`/api/drama?project_id=${currentProject.id}`);
+                currentProject = await res.json();
+            } catch(e) {}
+        }
+        
+        async function runAllStages() {
+            if (!confirm('将执行所有阶段，这可能需要较长时间。确定继续吗？')) return;
+            
+            const content = document.getElementById('stageContent');
+            content.innerHTML = `<div style="text-align:center;padding:40px"><div class="inline-spinner" style="margin:0 auto 12px"></div><p>正在提交任务...</p></div>`;
+            
+            try {
+                const res = await fetch('/api/drama/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        project_id: currentProject.id,
+                        start_stage: 'structure',
+                        end_stage: 'compose'
+                    })
+                });
+                const { task_id } = await res.json();
+                if (!task_id) throw new Error('未获取到任务ID');
+                
+                content.innerHTML = `<div style="text-align:center;padding:40px"><div class="inline-spinner" style="margin:0 auto 12px"></div><p>正在执行所有阶段，请勿关闭页面...</p><p style="font-size:12px;color:var(--text-tertiary);margin-top:8px">任务ID: ${task_id}</p></div>`;
+                
+                await pollTask(task_id, (task) => {
+                    const pct = task.progress || 0;
+                    content.querySelector('p').textContent = `正在执行所有阶段... ${pct}%`;
+                });
+                
+                await refreshProject();
+                loadStageContent(currentStageIndex);
+                
+            } catch(e) {
+                alert('执行失败: ' + e.message);
+                loadStageContent(currentStageIndex);
+            }
+        }
+        
+        async function runSequential() {
+            if (!confirm('将逐步执行 架构→大纲→细纲→剧集→提示词→图片→分镜→视频→合成，\n每一步自动衔接（闭环），可能耗时较长。确定继续吗？')) return;
+            
+            const content = document.getElementById('stageContent');
+            for (let i = 0; i < DRAMA_STAGES.length; i++) {
+                const stage = DRAMA_STAGES[i];
+                currentStageIndex = i;
+                content.innerHTML = `<div style="text-align:center;padding:40px">
+                    <div class="inline-spinner" style="margin:0 auto 12px"></div>
+                    <p>正在执行 <strong>${stage.icon} ${stage.name}</strong>...（${i+1}/${DRAMA_STAGES.length}）</p>
+                    <p style="font-size:12px;color:var(--text-tertiary);margin-top:8px">逐步闭环执行中，请勿关闭页面</p>
+                </div>`;
+                try {
+                    const res = await fetch('/api/drama/run-stage-sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ project_id: currentProject.id, stage: stage.id })
+                    });
+                    const result = await res.json();
+                    if (result.error) throw new Error(result.error);
+                    if (result.detail) throw new Error(result.detail);
+                    currentProject = result;
+                } catch(e) {
+                    alert(`执行「${stage.name}」失败: ` + e.message);
+                    await refreshProject();
+                    loadStageContent(i);
+                    return;
+                }
+            }
+            await refreshProject();
+            loadStageContent(DRAMA_STAGES.length - 1);
+        }
+        
+        async function runStage(stageId) {
+            const content = document.getElementById('stageContent');
+            const stageName = DRAMA_STAGES.find(s => s.id === stageId)?.name || stageId;
+            
+            try {
+                // 先发起任务提交请求（异步非阻塞）
+                const res = await fetch('/api/drama/run-stage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ project_id: currentProject.id, stage: stageId })
+                });
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error);
+                
+                // 兼容旧版：直接返回项目数据（无 task_id）
+                if (!data.task_id) {
+                    currentProject = data;
+                    loadStageContent(currentStageIndex);
+                    return;
+                }
+                
+                const taskId = data.task_id;
+                let updateCount = 0;
+                let completed = false;
+                
+                // 显示实时状态面板
+                content.innerHTML = `
+                    <div style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:8px;padding:16px;margin-bottom:16px">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                            <div class="inline-spinner" style="margin:0"></div>
+                            <strong style="font-size:14px;color:var(--accent)">🔄 ${stageName} 执行中</strong>
+                        </div>
+                        <div id="taskStatusDetail" style="font-size:12px;color:var(--text-secondary);line-height:1.8">
+                            <div>📌 提交成功，等待执行...</div>
+                        </div>
+                        <div style="font-size:11px;color:var(--text-tertiary);margin-top:8px">任务ID: ${taskId}</div>
+                    </div>
+                `;
+                
+                // 轮询任务进度
+                const pollInterval = setInterval(async () => {
+                    if (completed) return;
+                    try {
+                        updateCount++;
+                        const pollRes = await fetch(`/api/task/${taskId}`);
+                        if (!pollRes.ok) throw new Error('查询失败');
+                        const taskData = await pollRes.json();
+                        
+                        const detail = document.getElementById('taskStatusDetail');
+                        if (detail && taskData) {
+                            let lines = [];
+                            lines.push(`<div>📌 当前阶段: <strong>${taskData.stage || stageName}</strong></div>`);
+                            if (taskData.progress !== undefined) {
+                                lines.push(`<div>⏳ 进度: ${taskData.progress}%</div>`);
+                            }
+                            lines.push(`<div>${taskData.status === 'running' ? '🔄' : taskData.status === 'pending' ? '⏳' : taskData.status === 'completed' ? '✅' : '❌'} 状态: ${taskData.message || '处理中...'}</div>`);
+                            detail.innerHTML = lines.join('');
+                        }
+                        
+                        if (taskData.status === 'completed') {
+                            clearInterval(pollInterval);
+                            completed = true;
+                            // 刷新项目数据并重新加载当前阶段内容
+                            await refreshProject();
+                            loadStageContent(currentStageIndex);
+                        } else if (taskData.status === 'failed') {
+                            clearInterval(pollInterval);
+                            completed = true;
+                            if (detail) {
+                                detail.innerHTML += `<div style="color:#ef4444;margin-top:8px">❌ ${taskData.error || '未知错误'}</div>`;
+                            } else {
+                                alert(`执行失败: ${taskData.error || '未知错误'}`);
+                            }
+                            loadStageContent(currentStageIndex);
+                        }
+                    } catch(e) {
+                        if (updateCount > 20) {
+                            clearInterval(pollInterval);
+                            console.error('轮询失败:', e);
+                        }
+                    }
+                }, 2000);
+                
+                // 超时保护（5分钟）
+                setTimeout(() => {
+                    if (!completed) {
+                        clearInterval(pollInterval);
+                        completed = true;
+                        refreshProject().then(() => loadStageContent(currentStageIndex));
+                    }
+                }, 300000);
+                
+            } catch(e) {
+                content.innerHTML = `<div style="color:#ef4444;text-align:center;padding:20px">❌ 执行失败: ${e.message}</div>`;
+                setTimeout(() => loadStageContent(currentStageIndex), 2000);
+            }
+        }
+        
+        async function nextStage() {
+            if (currentStageIndex >= DRAMA_STAGES.length - 1) {
+                backToEntry();
+                return;
+            }
+            
+            const stage = DRAMA_STAGES[currentStageIndex];
+            
+            // 如果当前阶段未完成，先执行
+            if (!currentProject.stage_progress?.[stage.id]) {
+                await runStage(stage.id);
+            }
+            
+            if (currentStageIndex < DRAMA_STAGES.length - 1) {
+                loadStageContent(currentStageIndex + 1);
+            }
+        }
+        
+        function prevStage() {
+            if (currentStageIndex > 0) {
+                loadStageContent(currentStageIndex - 1);
+            }
+        }
+        
+        async function loadDramaProjects() {
+            try {
+                const res = await fetch('/api/dramas');
+                const data = await res.json();
+                const projects = data.projects || [];
+                
+                const container = document.getElementById('dramaProjectList');
+                if (projects.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-tertiary);font-size:13px">暂无项目</div>';
+                    return;
+                }
+                
+                container.innerHTML = projects.slice(0, 5).map(p => `
+                    <div onclick="openProject('${p.id}')" style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-secondary);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:var(--transition)">
+                        <div>
+                            <p style="font-weight:500;font-size:14px">${p.title}</p>
+                            <p style="font-size:12px;color:var(--text-tertiary)">${p.genre || '未分类'} · ${p.shots_count || 0}镜头</p>
+                        </div>
+                        <span style="font-size:11px;padding:4px 8px;border-radius:12px;background:${p.status === 'completed' ? '#10b981' : '#f59e0b'}20;color:${p.status === 'completed' ? '#10b981' : '#f59e0b'}">${p.status === 'completed' ? '完成' : '进行中'}</span>
+                    </div>
+                `).join('');
+                
+            } catch(e) {
+                console.error('加载项目失败:', e);
+            }
+        }
+        
+        async function openProject(projectId) {
+            try {
+                const res = await fetch(`/api/drama?project_id=${projectId}`);
+                currentProject = await res.json();
+                if (currentProject.error) return alert(currentProject.error);
+                showWorkspace();
+            } catch(e) {
+                alert('加载失败: ' + e.message);
+            }
+        }
+    </script>
+<script>
+
+        // ============ 对话式智能短剧 (DramaAgent) 8步流程 ============
+        let currentDramaProjectId = null;
+        let dramaCurrentStep = 0; // 0=未开始, 1~8
+        
+        // Pavo 8 步定义（对应前端 UI）
+        const DRAMA_STEPS = [
+            {step: 1, name: '需求卡', desc: '故事架构 + 核心设定'},
+            {step: 2, name: '大纲', desc: '分集大纲'},
+            {step: 3, name: '角色/场景/道具', desc: '文字设计 + 提示词'},
+            {step: 4, name: '资产图', desc: '角色/场景/道具图片'},
+            {step: 5, name: '分镜拆解', desc: '镜头叙事脚本'},
+            {step: 6, name: '关键帧', desc: '每个分镜预览图'},
+            {step: 7, name: '分镜视频', desc: '图生视频'},
+            {step: 8, name: '成片导出', desc: 'TTS + FFmpeg 合成'},
+        ];
+        
+        function updateStepsBar(stepsData) {
+            const bar = document.getElementById('dramaStepsBar');
+            if (!bar || !stepsData) return;
+            bar.innerHTML = stepsData.map(s => {
+                const pct = s.done_count === s.total_count ? 100 : (s.done_count / s.total_count * 100);
+                const color = s.is_done ? '#10b981' : (s.is_current ? '#6366f1' : '#4b5563');
+                return `
+                    <div style="flex: 1; min-width: 80px; text-align: center;">
+                        <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+                            <div style="height: 100%; width: ${pct}%; background: ${color}; transition: all 0.3s;"></div>
+                        </div>
+                        <div style="font-size: 11px; color: ${color}; font-weight: ${s.is_current ? '600' : '400'};">
+                            Step ${s.step}: ${s.name}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderStepLabel(stepNum) {
+            const label = document.getElementById('dramaCurrentStepLabel');
+            if (!label) return;
+            const stepInfo = DRAMA_STEPS.find(s => s.step === stepNum);
+            label.textContent = stepInfo ? `当前：Step ${stepNum} · ${stepInfo.name}` : '';
+        }
+        
+        // 旧函数兼容（HTML 中还有 onclick 引用）
+        function dramaAddBubble(role, text) {
+            const chat = document.getElementById('dramaChatLog');
+            if (!chat) return;
+            const b = document.createElement('div');
+            b.style.cssText = 'margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5;';
+            if (role === 'user') {
+                b.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+                b.style.color = 'white';
+                b.style.marginLeft = 'auto';
+                b.style.maxWidth = '80%';
+            } else if (role === 'assistant' || role === 'sys') {
+                b.style.background = 'rgba(0,0,0,0.03)';
+                b.style.color = '#1f2937';
+                b.style.borderLeft = '3px solid #6366f1';
+            }
+            b.innerHTML = text.replace(/\n/g, '<br>');
+            chat.appendChild(b);
+            chat.scrollTop = chat.scrollHeight;
+            return b;
+        }
+        
+        function renderArtifacts(a) {
+            const box = document.getElementById('dramaArtifacts');
+            if (!box) return;
+            if (!a) { box.innerHTML = '<div style="color:#6b7280">暂无产物</div>'; return; }
+            
+            let h = '';
+            
+            // Step 1: 需求卡
+            if (a.structure_view) {
+                h += '<div style="margin-bottom: 12px;"><h5 style="color:#6366f1; margin-bottom: 6px;">📋 Step 1 · 需求卡</h5>';
+                h += '<pre style="background:rgba(255,255,255,0.05);padding:10px;border-radius:6px;font-size:12px;max-height:200px;overflow-y:auto">' + a.structure_view.replace(/</g,'&lt;') + '</pre></div>';
+            }
+            
+            // Step 2: 大纲
+            if (a.outline_view) {
+                h += '<div style="margin-bottom: 12px;"><h5 style="color:#6366f1; margin-bottom: 6px;">📝 Step 2 · 大纲</h5>';
+                h += '<pre style="background:rgba(255,255,255,0.05);padding:10px;border-radius:6px;font-size:12px;max-height:200px;overflow-y:auto">' + a.outline_view.replace(/</g,'&lt;') + '</pre></div>';
+            }
+            
+            // Step 3: 角色/场景/道具设计
+            if (a.detailed_view) {
+                h += '<div style="margin-bottom: 12px;"><h5 style="color:#6366f1; margin-bottom: 6px;">👥 Step 3 · 角色/场景/道具</h5>';
+                h += '<pre style="background:rgba(255,255,255,0.05);padding:10px;border-radius:6px;font-size:12px;max-height:200px;overflow-y:auto">' + a.detailed_view.replace(/</g,'&lt;') + '</pre></div>';
+            }
+            
+            // Step 4: 资产图（如果有图片）
+            const charImages = (a.characters || []).filter(c => c.image_url).map(c => `
+                <div style="text-align:center;margin-bottom:8px">
+                    <img src="${c.image_url}" style="width:100%;border-radius:6px" loading="lazy">
+                    <div style="font-size:11px;margin-top:4px">${c.name || ''}</div>
+                </div>
+            `).join('');
+            if (charImages) {
+                h += '<div style="margin-bottom:12px"><h5 style="color:#6366f1;margin-bottom:6px">🎨 Step 4 · 资产图</h5><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">' + charImages + '</div></div>';
+            }
+            
+            // Step 5+6: 分镜/关键帧
+            if (a.shots && a.shots.length > 0) {
+                const shotCards = a.shots.slice(0, 20).map(s => `
+                    <div style="background:rgba(255,255,255,0.05);border-radius:6px;padding:8px;margin-bottom:8px">
+                        ${s.image_url ? `<img src="${s.image_url}" style="width:100%;border-radius:4px;margin-bottom:4px" loading="lazy">` : ''}
+                        <div style="font-size:11px;color:#9ca3af">${s.id}</div>
+                        <div style="font-size:12px;margin-top:2px">${s.description || ''}</div>
+                        ${s.dialogue ? `<div style="font-size:11px;color:#6366f1;margin-top:2px">"${s.dialogue}"</div>` : ''}
+                    </div>
+                `).join('');
+                h += '<div style="margin-bottom:12px"><h5 style="color:#6366f1;margin-bottom:6px">🎞️ Step 5-6 · 分镜/关键帧 (' + a.shots.length + ')</h5>' + shotCards + '</div>';
+            }
+            
+            // Step 7: 视频
+            const videos = (a.shots || []).filter(s => s.video_url).map(s => `
+                <video src="${s.video_url}" controls style="width:100%;border-radius:6px;margin-bottom:8px"></video>
+            `).join('');
+            if (videos) {
+                h += '<div style="margin-bottom:12px"><h5 style="color:#6366f1;margin-bottom:6px">🎥 Step 7 · 分镜视频</h5>' + videos + '</div>';
+            }
+            
+            // Step 8: 成片
+            if (a.output_url) {
+                h += '<div style="margin-bottom:12px"><h5 style="color:#6366f1;margin-bottom:6px">🎬 Step 8 · 成片</h5>';
+                h += '<div class="art-video"><video controls src="' + a.output_url + '" style="width:100%;border-radius:6px"></video></div></div>';
+            }
+            
+            // 进度总览
+            if (a.stage_progress && Object.keys(a.stage_progress).length) {
+                h += '<div style="margin-top:16px;padding:10px;background:rgba(255,255,255,0.03);border-radius:6px;font-size:11px;color:#9ca3af;">';
+                h += '<strong>阶段进度：</strong>' + Object.entries(a.stage_progress).map(([k,v]) => k + ':' + v).join(' · ') + '</div>';
+            }
+            
+            box.innerHTML = h || '<div style="color:#6b7280">暂无产物</div>';
+        }
+
+        async function dramaNewProject() {
+            const title = document.getElementById('dramaTitleInput').value.trim() || '未命名短剧';
+            const synopsis = document.getElementById('dramaSynopsisInput').value.trim();
+            const style = document.getElementById('dramaStyleInput').value.trim();
+            const seed = parseInt(document.getElementById('dramaSeedInput').value || '0', 10) || 0;
+            const duration = parseInt(document.getElementById('dramaDurationInput').value || '90', 10);
+            
+            if (!synopsis) { alert('请先填写故事梗概！'); return; }
+            
+            try {
+                const res = await fetch('/api/drama/create', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ title, synopsis, style, seed, target_duration: duration })
+                });
+                const p = await res.json();
+                currentDramaProjectId = p.id;
+                dramaCurrentStep = 1;
+                
+                // 切换 UI
+                document.getElementById('dramaCreateForm').style.display = 'none';
+                document.getElementById('dramaMainPanel').style.display = 'block';
+                
+                // 清空对话区
+                document.getElementById('dramaChatLog').innerHTML = '';
+                dramaAddBubble('sys', '✅ 项目「' + title + '」已创建，等待输入梗概...');
+                
+                // 自动调用 Agent 开始创作
+                await dramaSendMessage('请帮我按 Pavo 8 步流程创作：先出需求卡和大纲。');
+                
+                refreshDramaProjects();
+            } catch (e) { alert('创建失败: ' + e.message); }
+        }
+
+        async function dramaLoadProject(id) {
+            if (!id) return;
+            try {
+                const res = await fetch('/api/drama?project_id=' + encodeURIComponent(id));
+                const p = await res.json();
+                if (p.error) return alert(p.error);
+                currentDramaProjectId = id;
+                dramaCurrentStep = p.current_step || 1;
+                
+                // 切换 UI
+                document.getElementById('dramaCreateForm').style.display = 'none';
+                document.getElementById('dramaMainPanel').style.display = 'block';
+                
+                // 清空对话区
+                document.getElementById('dramaChatLog').innerHTML = '';
+                dramaAddBubble('sys', '📂 已打开项目「' + (p.title || id) + '」，可继续对话或修改。');
+                
+                // 渲染产物和步骤条
+                renderArtifacts(p);
+                if (p.steps) updateStepsBar(p.steps);
+                renderStepLabel(dramaCurrentStep);
+            } catch (e) { alert('加载失败: ' + e.message); }
+        }
+
+        async function dramaSendMessage(message) {
+            if (!currentDramaProjectId) { alert('请先新建或打开项目。'); return; }
+            
+            dramaAddBubble('user', message);
+            
+            const btn = document.querySelector('#dramaMessageInput + button, #dramaSendBtn');
+            if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+            
+            const chat = document.getElementById('dramaChatLog');
+            const loading = dramaAddBubble('assistant', '⏳ 正在思考并调用工具…');
+            
+            try {
+                const res = await fetch('/api/drama/agent/chat', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ project_id: currentDramaProjectId, message })
+                });
+                const data = await res.json();
+                
+                if (data.reply) loading.innerHTML = data.reply.replace(/\n/g, '<br>');
+                else loading.textContent = '[无回复] ' + JSON.stringify(data);
+                
+                renderArtifacts(data.artifacts);
+                
+                // 更新步骤状态（如果返回了 steps 数据）
+                if (data.artifacts && data.artifacts.steps) {
+                    updateStepsBar(data.artifacts.steps);
+                    // 尝试找出最新完成的步骤
+                    const latestStep = data.artifacts.steps.reduce((max, s) => s.is_done ? Math.max(max, s.step) : max, 0);
+                    if (latestStep > 0) dramaCurrentStep = latestStep;
+                    renderStepLabel(dramaCurrentStep);
+                }
+            } catch (e) {
+                loading.textContent = '调用失败: ' + e.message;
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '发送'; }
+                chat.scrollTop = chat.scrollHeight;
+            }
+        }
+
+        function dramaSend() {
+            const inp = document.getElementById('dramaMessageInput');
+            const msg = inp.value.trim();
+            if (!msg) return;
+            inp.value = '';
+            dramaSendMessage(msg);
+        }
+
+        async function dramaResetChat() {
+            if (!currentDramaProjectId) { alert('请先新建或打开项目。'); return; }
+            try {
+                await fetch('/api/drama/agent/reset', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ project_id: currentDramaProjectId, message: '' })
+                });
+                const chat = document.getElementById('dramaChatLog');
+                if (chat) chat.innerHTML = '<div style="color:#9ca3af;padding:8px">对话已清空，继续聊吧。</div>';
+            } catch (e) { alert('清空失败: ' + e.message); }
+        }
+        
+        async function dramaResetProject() {
+            if (!currentDramaProjectId) return;
+            if (!confirm('确定要重置这个项目吗？所有对话历史将被清空。')) return;
+            try {
+                await fetch('/api/drama/agent/reset', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ project_id: currentDramaProjectId, message: '' })
+                });
+                dramaCurrentStep = 0;
+                document.getElementById('dramaCreateForm').style.display = 'block';
+                document.getElementById('dramaMainPanel').style.display = 'none';
+                dramaAddBubble('sys', '项目已重置。');
+            } catch (e) { alert('重置失败: ' + e.message); }
+        }
+
+        async function refreshDramaProjects() {
+            try {
+                const res = await fetch('/api/dramas');
+                const data = await res.json();
+                const sel = document.getElementById('dramaProjectSel');
+                sel.innerHTML = '<option value="">加载已有项目…</option>';
+                (data.projects || []).forEach(p => {
+                    const o = document.createElement('option');
+                    o.value = p.id; o.textContent = (p.title || p.id);
+                    sel.appendChild(o);
+                });
+            } catch (e) { /* ignore */ }
+        }
+        // 覆盖旧 loadDramaProjects（供模式切换调用）
+        function loadDramaProjects() { dramaRefreshProjects(); }
+
+        document.getElementById('dramaChatInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); dramaSend(); }
+        });
+
+    </script>
+</body>
+</html>
